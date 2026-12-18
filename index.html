@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SuperMart v3.6.7</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#6F4E37">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        :root {
+            --fondo: #6F4E37; --tarjeta: #E6D5B8; --texto: #3D2B1F;
+            --gris: #4d4d4d; --azul: #2C5E8A; --verde: #27ae60; --rojo: #c0392b;
+            --fuente-btn: 14px;
+        }
+        body.noche { --fondo: #2c1e16; --tarjeta: #5d4037; --texto: #f5f5f5; }
+        html { width: 100%; max-width: 100%; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; overflow-x: hidden; overflow-x: clip; }
+        body { width: 100%; max-width: 100%; font-family: sans-serif; background: var(--fondo); margin: 0; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: calc(210px + env(safe-area-inset-bottom, 0px)); color: white; transition: background 0.3s, color 0.3s; position: relative; }
+        .header { background: var(--tarjeta); padding: 10px 8px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.3); color: var(--texto); }
+        .controles-extra { display: flex; justify-content: space-between; align-items: center; gap: 3px; margin-bottom: 8px; width: 100%; box-sizing: border-box; }
+        .btn-mini { background: rgba(0,0,0,0.1); border: none; padding: 6px 7px; border-radius: 8px; font-weight: bold; font-size: 13px; color: var(--texto); cursor: pointer; touch-action: manipulation; flex-shrink: 0; }
+        .btn-mini:active { opacity: 0.8; }
+        .btn-mini:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-carro-header { background: var(--azul); color: #ffffff; border: 2px solid rgba(255,255,255,0.45); padding: 4px 7px; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.25); transition: background 0.25s, transform 0.15s; touch-action: manipulation; flex-shrink: 0; }
+        .btn-carro-header:active { transform: scale(0.94); }
+        .btn-carro-header.con-items { background: var(--verde); border-color: #ffffff; }
+        .icono-carro-emoji { font-size: 16px; line-height: 1; display: inline-block; }
+        #badge-total-carro { background: #ffffff; color: var(--texto); border-radius: 10px; padding: 1px 5px; font-size: 12px; font-weight: 900; line-height: 1.2; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+        .grupo-super-bar { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+        .select-super-compacto { background: var(--azul); border: 1px solid var(--azul); padding: 6px 5px; border-radius: 8px; font-weight: bold; font-size: 12px; color: #ffffff; cursor: pointer; min-width: 88px; max-width: 112px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; outline: none; transition: 0.2s; flex-shrink: 0; display: inline-block; }
+        .select-super-compacto option { background: #ffffff; color: #333333; font-weight: bold; }
+        .btn-tarjeta-bar { background: rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.15); padding: 6px 6px; border-radius: 8px; font-weight: bold; font-size: 13px; color: var(--texto); cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; flex-shrink: 0; }
+        .btn-tarjeta-bar.tiene-tarjeta { background: var(--verde); color: #ffffff; border-color: var(--verde); }
+        .buscador-caja { margin-bottom: 8px; position: relative; display: flex; gap: 6px; align-items: center; }
+        .buscador-input-wrap { position: relative; flex: 1; min-width: 0; }
+        .buscador-input { width: 100%; padding: 11px 32px 11px 12px; border-radius: 10px; border: 2px solid rgba(0,0,0,0.2); box-sizing: border-box; font-size: 14px; font-weight: bold; color: #000; }
+        .btn-limpiar-buscador { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.15); border: none; color: #333; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: bold; cursor: pointer; display: none; align-items: center; justify-content: center; }
+        .btn-pegar-rapido-bar { background: var(--azul); color: #fff; border: none; padding: 11px 11px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; }
+        .sugerencias-busqueda { background: #fff; color: #333; border-radius: 10px; margin-top: 4px; max-height: 240px; overflow-y: auto; position: absolute; left: 0; right: 0; top: 100%; z-index: 150; box-shadow: 0 4px 14px rgba(0,0,0,0.35); display: none; }
+        .sugerencia-item { padding: 10px 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+        .sugerencia-texto { flex: 1; min-width: 0; cursor: pointer; }
+        .sugerencia-acciones { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .btn-sug-carro { background: var(--verde); color: #fff; border: none; padding: 6px 10px; border-radius: 7px; font-weight: bold; font-size: 12px; cursor: pointer; white-space: nowrap; }
+        .btn-sug-ver { background: rgba(44, 94, 138, 0.14); color: var(--azul); border: none; padding: 6px 9px; border-radius: 7px; font-weight: bold; font-size: 12px; cursor: pointer; white-space: nowrap; }
+        #toast { display: none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--verde); color: white; padding: 12px 20px; border-radius: 25px; font-weight: bold; font-size: 15px; z-index: 450; box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: background 0.3s; text-align: center; max-width: 88vw; }
+        #toast.toast-info { background: var(--azul); }
+        #toast.toast-exito { background: var(--verde); }
+        .total-info { display: flex; justify-content: space-between; align-items: center; }
+        #total { font-size: 26px; font-weight: bold; }
+        .version-badge { font-size: 10px; opacity: 0.48; font-weight: normal; margin-left: 4px; vertical-align: middle; }
+        .contenedor-semaforo { width: 100%; background: #ccc; height: 9px; border-radius: 5px; overflow: hidden; margin: 8px 0; }
+        #barra-progreso { width: 0%; height: 100%; background: var(--verde); transition: 0.5s; }
+        .selector-unidades { display: flex; justify-content: space-around; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 12px; margin: 10px 0; align-items: center; }
+        .u-btn { background: var(--tarjeta); border: none; padding: 10px 16px; border-radius: 8px; color: var(--texto); font-weight: bold; cursor: pointer; }
+        .u-btn.active { background: var(--azul); color: white; transform: scale(1.08); }
+        .tabs { display: flex; gap: 5px; padding: 0; margin-bottom: 2px; }
+        .tab { flex: 1; text-align: center; padding: 9px; border-radius: 8px; font-weight: bold; font-size: 13px; background: rgba(0,0,0,0.18); cursor: pointer; }
+        .tab.active { background: var(--fondo); color: white; }
+        .pantalla { display: none; padding: 10px; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .pantalla.active { display: grid; }
+        .boton { background: var(--tarjeta); border-radius: 15px; padding: 12px; display: flex; flex-direction: column; align-items: center; border: none; color: var(--texto); box-shadow: 0 3px 6px rgba(0,0,0,0.2); position: relative; cursor: pointer; }
+        .boton:active { transform: scale(0.97); }
+        .boton i { font-size: 26px; margin-bottom: 6px; }
+        .boton span { font-weight: bold; font-size: var(--fuente-btn); text-align: center; line-height: 1.1; word-break: break-word; }
+        .boton .subtotal-tag { font-size: var(--fuente-btn); font-weight: bold; color: var(--azul); margin-top: 5px; background: rgba(255,255,255,0.7); padding: 2px 8px; border-radius: 10px; display: inline-block; max-width: 85%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .historial { width: calc(100% - 86px); background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.28); color: #ffffff; margin: 10px 76px 10px 10px; padding: 12px 13px; border-radius: 12px; font-size: 14px; text-align: left; cursor: pointer; transition: background 0.2s, transform 0.15s; display: flex; justify-content: space-between; align-items: center; gap: 8px; touch-action: manipulation; box-sizing: border-box; }
+        .historial:active { background: rgba(0,0,0,0.52); transform: scale(0.99); }
+        .historial-texto { flex: 1; min-width: 0; line-height: 1.35; pointer-events: none; }
+        .historial-flecha { background: rgba(255,255,255,0.18); padding: 6px 9px; border-radius: 8px; font-weight: bold; font-size: 13px; white-space: nowrap; flex-shrink: 0; pointer-events: none; }
+        .panel-fijo { position: fixed; bottom: 0; left: 0; right: 0; background: #2D3436; padding: 10px calc(10px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px)); border-top: 3px solid var(--tarjeta); z-index: 200; box-sizing: border-box; }
+        .fila-ajuste { display: flex; justify-content: space-around; align-items: center; gap: 4px; max-width: 1200px; margin: 0 auto; }
+        .btn-a { width: 46px; height: 46px; border-radius: 23px; border: none; color: white; font-weight: bold; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .btn-a:active { transform: scale(0.93); }
+        .btn-a-pagar { width: 84px; border-radius: 10px; }
+        .btn-escaner-flotante { position: fixed; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); right: calc(14px + env(safe-area-inset-right, 0px)); z-index: 250; background: #d35400; color: #ffffff; width: 56px; height: 56px; border-radius: 28px; border: 2px solid #f39c12; box-shadow: 0 4px 15px rgba(0,0,0,0.45); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 22px; line-height: 1; cursor: pointer; transition: transform 0.2s, background 0.2s; padding: 0; }
+        .btn-escaner-flotante:active { transform: scale(0.92); }
+        .btn-escaner-flotante .sub-cam-tag { font-size: 8px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; margin-top: 2px; line-height: 1; }
+        .grid-botones-camara { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .btn-camara-directa { background: var(--verde); color: #ffffff; border: none; border-radius: 10px; padding: 11px 8px; font-weight: bold; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+        .btn-galeria-ticket { background: var(--azul); color: #ffffff; border: none; border-radius: 10px; padding: 11px 8px; font-weight: bold; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+        #visor-camara-vivo { display: none; position: relative; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+        #video-camara-ticket { width: 100%; max-height: 240px; object-fit: cover; display: block; }
+        .controles-camara-vivo { display: flex; gap: 8px; padding: 8px; background: rgba(0,0,0,0.85); }
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.75); z-index: 300; align-items: center; justify-content: center; padding: 15px; }
+        .modal.active { display: flex; }
+        #modal-mover-cat, #modal-duplicado-carro, #modal-editar-habitual, #modal-pegar-texto, #modal-recordatorio-super { z-index: 360; }
+        #modal-novedades { z-index: 380; }
+        .modal-contenido { background: var(--tarjeta); color: var(--texto); padding: 18px; border-radius: 15px; width: 100%; max-width: 430px; max-height: 85vh; overflow-y: auto; box-sizing: border-box; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 8px; }
+        .novedades-lista { list-style: none; padding: 0; margin: 10px 0 14px 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45; }
+        .novedades-lista li { background: rgba(0,0,0,0.06); padding: 9px 11px; border-radius: 10px; border-left: 3px solid var(--verde); }
+        .tarjeta-visor-blanco { background: #ffffff; padding: 14px; border-radius: 14px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.25); margin: 10px 0; border: 2px solid #e0e0e0; }
+        .tarjeta-visor-blanco img { max-width: 100%; max-height: 55vh; border-radius: 8px; display: block; margin: 0 auto; object-fit: contain; }
+        .grid-tarjetas-stocard { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+        .card-stocard-item { background: #ffffff; color: #333333; border-radius: 12px; padding: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); cursor: pointer; border: 2px solid transparent; transition: 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+        .card-stocard-item.con-foto { border-color: var(--verde); }
+        .card-stocard-item img { width: 100%; height: 74px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; background: #f4f4f4; }
+        .card-stocard-placeholder { width: 100%; height: 74px; border-radius: 8px; margin-bottom: 6px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #888; }
+        .carro-progreso-barra { background: rgba(0,0,0,0.08); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px; font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .carro-cat-grupo { margin-bottom: 12px; background: rgba(0,0,0,0.04); border-radius: 10px; padding: 8px; transition: 0.3s; }
+        .carro-cat-grupo.grupo-completado { background: rgba(39, 174, 96, 0.14); border: 1px solid rgba(39, 174, 96, 0.45); opacity: 0.85; }
+        .carro-cat-titulo { font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: var(--azul); border-bottom: 1px solid rgba(44, 94, 138, 0.25); padding-bottom: 4px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+        .carro-cat-grupo.grupo-completado .carro-cat-titulo { color: var(--verde); border-bottom-color: rgba(39, 174, 96, 0.35); }
+        .item-carro { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); transition: 0.2s; gap: 4px; }
+        .item-carro:last-child { border-bottom: none; }
+        .item-carro.completado { background: rgba(39, 174, 96, 0.15); border-left: 4px solid var(--verde); padding-left: 6px; border-radius: 6px; }
+        .item-carro.completado strong { text-decoration: line-through; color: var(--gris); }
+        .btn-check-carro { background: rgba(0,0,0,0.1); border: none; padding: 6px 9px; border-radius: 8px; cursor: pointer; font-size: 14px; margin-right: 6px; font-weight: bold; flex-shrink: 0; }
+        .btn-check-carro.activo { background: var(--verde); color: white; }
+        .qty-stepper-carro { display: inline-flex; align-items: center; gap: 3px; background: rgba(0,0,0,0.08); border-radius: 6px; padding: 2px 4px; margin-top: 2px; }
+        .btn-qty-mini { background: rgba(255,255,255,0.85); border: none; color: #222; width: 20px; height: 20px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+        .badge-en-carro { display: inline-block; font-size: 11px; font-weight: normal; text-transform: lowercase; background: rgba(39, 174, 96, 0.2); color: var(--verde); border: 1px solid rgba(39, 174, 96, 0.4); padding: 1px 6px; border-radius: 6px; margin-right: 5px; vertical-align: middle; }
+        body.noche .badge-en-carro { background: rgba(46, 204, 113, 0.22); color: #58d68d; border-color: rgba(88, 214, 141, 0.4); }
+        .badge-en-casa { display: inline-block; font-size: 11px; font-weight: bold; background: rgba(39, 174, 96, 0.2); color: var(--verde); border: 1px solid rgba(39, 174, 96, 0.4); padding: 1px 6px; border-radius: 6px; margin-right: 5px; vertical-align: middle; }
+        .badge-super-tag { display: inline-block; font-size: 10px; font-weight: bold; background: rgba(44, 94, 138, 0.15); color: var(--azul); padding: 1px 6px; border-radius: 5px; margin-left: 4px; }
+        body.noche .badge-super-tag { background: rgba(255, 255, 255, 0.15); color: #f5f5f5; }
+        .badge-respaldo-tag { display: inline-block; font-size: 10px; font-weight: bold; background: rgba(0, 0, 0, 0.09); color: var(--texto); opacity: 0.78; padding: 1px 6px; border-radius: 5px; margin-left: 4px; }
+        .item-habitual-card { background: rgba(0,0,0,0.05); padding: 10px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; transition: background 0.2s; }
+        .item-habitual-card.en-casa { background: rgba(39, 174, 96, 0.14); border-left: 4px solid var(--verde); }
+        .item-habitual-info { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+        .item-habitual-precio-badge { background: var(--azul); color: white; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 6px; align-self: flex-start; }
+        .item-habitual-acciones { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+        .btn-en-casa-activo { background: var(--verde) !important; color: #ffffff !important; }
+        .tarjeta-compra-guardada { background: rgba(0,0,0,0.05); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+        .tarjeta-compra-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .tarjeta-compra-detalle { margin-top: 10px; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 8px; font-size: 13px; }
+        .form-nuevo-producto { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; background: rgba(0,0,0,0.05); padding: 10px; border-radius: 10px; box-sizing: border-box; width: 100%; }
+        .inputs-linea { display: flex; gap: 6px; width: 100%; box-sizing: border-box; }
+        .inputs-linea input, .inputs-linea select { padding: 10px 8px; border-radius: 8px; border: 1px solid #ccc; font-size: 13px; box-sizing: border-box; min-width: 0; }
+        #nuevo-nombre { flex: 1.5; }
+        #nuevo-precio { flex: 1; min-width: 96px; }
+        .botones-accion-linea { display: flex; gap: 8px; align-items: center; width: 100%; box-sizing: border-box; }
+        .btn-accion { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: bold; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .calc-pantalla { background: #222; color: #00ff66; text-align: right; font-size: 24px; font-family: monospace; padding: 10px; border-radius: 8px; margin-bottom: 10px; overflow-x: auto; }
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .btn-calc { padding: 14px 5px; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; background: rgba(0,0,0,0.1); color: var(--texto); cursor: pointer; text-align: center; }
+        .btn-calc.op { background: var(--azul); color: white; }
+        .btn-calc.igual { background: var(--verde); color: white; }
+        .btn-calc.zero { grid-column: span 2; }
+        .box-oferta { background: rgba(0,0,0,0.05); padding: 10px; border-radius: 8px; margin-top: 12px; }
+        .box-oferta input { padding: 6px; border-radius: 6px; border: 1px solid #ccc; width: 60px; font-size: 12px; }
+        .enlace-apoyo-sutil { display: inline-flex; align-items: center; justify-content: center; gap: 5px; background: transparent; border: 1px solid rgba(0,0,0,0.14); color: var(--texto); opacity: 0.72; font-size: 12px; padding: 7px 12px; border-radius: 20px; cursor: pointer; margin-top: 14px; transition: 0.2s; }
+        .opcion-switch-caja { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.05); padding: 12px; border-radius: 10px; margin-top: 12px; }
+        .switch-lbl { font-size: 13px; font-weight: bold; color: var(--texto); }
+        .switch-input { width: 44px; height: 22px; appearance: none; background: #ccc; outline: none; border-radius: 12px; position: relative; cursor: pointer; transition: 0.3s; }
+        .switch-input:checked { background: var(--verde); }
+        .switch-input::before { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 2px; left: 2px; background: white; transition: 0.3s; }
+        .switch-input:checked::before { left: 24px; }
+        .super-item-ajustes { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.5); padding: 6px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 13px; font-weight: bold; color: #333; }
+        .geo-badge-box { background: rgba(39, 174, 96, 0.16); border: 1px solid var(--verde); color: var(--texto); padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: bold; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .geo-badge-box.geo-duda { background: rgba(241, 196, 15, 0.22); border-color: #d4ac0d; }
+        .aviso-choque-sync { background: rgba(44, 94, 138, 0.12); border-left: 3px solid var(--azul); color: var(--texto); padding: 7px 9px; border-radius: 7px; font-size: 11px; line-height: 1.38; margin-bottom: 8px; }
+        .recordatorio-super-box { background: rgba(44, 94, 138, 0.12); border: 1px solid rgba(44, 94, 138, 0.32); border-radius: 10px; padding: 10px; margin: 10px 0 14px 0; font-size: 13px; line-height: 1.45; }
+        .titulo-zona-seccion { grid-column: span 2; font-size: 13px; font-weight: bold; color: var(--tarjeta); background: rgba(0,0,0,0.3); padding: 7px 12px; border-radius: 8px; margin-top: 6px; }
+        .f { color: #D35400; } .c { color: #A93226; } .l { color: #2E86C1; } .h { color: #512E5F; } .d { color: #795548; }
+        .brand-stamp { position: fixed; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); left: calc(10px + env(safe-area-inset-left, 0px)); font-size: 9px; opacity: 0.38; color: rgba(255,255,255,0.85); pointer-events: none; user-select: none; display: flex; align-items: center; gap: 4px; z-index: 150; }
+        @media (max-width: 375px) {
+            .header { padding: 8px 5px; }
+            .controles-extra { gap: 2px; }
+            .btn-mini { padding: 5px 4px; font-size: 12px; }
+            .select-super-compacto { min-width: 78px; max-width: 92px; font-size: 11px; padding: 5px 3px; }
+            .btn-tarjeta-bar { padding: 5px 4px; font-size: 12px; }
+            .btn-carro-header { padding: 3px 5px; font-size: 13px; gap: 2px; }
+            .icono-carro-emoji { font-size: 14px; }
+            #badge-total-carro { padding: 1px 4px; font-size: 11px; }
+            .btn-a { width: 40px; height: 40px; font-size: 11px; }
+            .btn-a-pagar { width: 72px; font-size: 12px; }
+        }
+        @media (orientation: landscape) {
+            body { padding-bottom: calc(115px + env(safe-area-inset-bottom, 0px)); }
+            .pantalla { grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px 10px; }
+            .titulo-zona-seccion { grid-column: span 4; margin-top: 4px; padding: 5px 10px; font-size: 12px; }
+            .modal-contenido { max-width: 560px; max-height: 88vh; }
+            .header { padding: 5px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+            .controles-extra { margin-bottom: 0; flex: 0 0 auto; width: auto; gap: 4px; }
+            .btn-mini { padding: 4px 7px; font-size: 11px; }
+            .btn-carro-header { padding: 3px 8px; font-size: 14px; }
+            .icono-carro-emoji { font-size: 15px; }
+            .select-super-compacto { padding: 4px 5px; font-size: 11px; min-width: 85px; max-width: 110px; }
+            .btn-tarjeta-bar { padding: 4px 6px; font-size: 11px; }
+            .buscador-caja { margin-bottom: 0; flex: 1 1 150px; min-width: 130px; }
+            .buscador-input { padding: 4px 26px 4px 10px; font-size: 13px; border-width: 1px; }
+            .btn-pegar-rapido-bar { padding: 4px 8px; font-size: 12px; }
+            .total-info { flex: 0 0 auto; gap: 8px; }
+            .total-info h1 { font-size: 13px !important; }
+            #status { display: none; }
+            #total { font-size: 18px; }
+            .contenedor-semaforo { margin: 0; height: 4px; flex-basis: 100%; }
+            .tabs { flex-basis: 100%; margin-bottom: 0; gap: 6px; }
+            .tab { padding: 4px 8px; font-size: 11px; }
+            .boton { padding: 7px 6px; border-radius: 11px; }
+            .boton i { font-size: 18px; margin-bottom: 3px; }
+            .boton .subtotal-tag { margin-top: 3px; padding: 1px 6px; }
+            .historial { width: calc(100% - 76px); margin: 6px 66px 14px 10px; padding: 8px 10px; font-size: 12px; }
+            .panel-fijo { padding: 5px calc(12px + env(safe-area-inset-right, 0px)) calc(5px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)); }
+            .btn-a { width: 40px; height: 40px; font-size: 11px; }
+            .btn-a-pagar { width: 78px; }
+            .btn-escaner-flotante { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); width: 46px; height: 46px; font-size: 18px; }
+            .btn-escaner-flotante .sub-cam-tag { display: none; }
+            .brand-stamp { bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
+        }
+        @media (min-width: 768px) and (orientation: portrait) {
+            .header, .pantalla { max-width: 1000px; margin-left: auto; margin-right: auto; }
+            .historial { max-width: 924px; margin-left: auto; margin-right: auto; }
+            .pantalla { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+            .modal-contenido { max-width: 500px; }
+            .titulo-zona-seccion { grid-column: span 4; }
+            .select-super-compacto { min-width: 110px; max-width: 155px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast">✓ ¡Añadido al carro!</div>
+<input type="file" id="input-foto-tarjeta" accept="image/*" style="display:none;" onchange="procesarFotoTarjeta(event)">
+
+<div class="header">
+    <div class="controles-extra">
+        <div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">
+            <button class="btn-mini" id="btn-tamano-letra" onclick="ciclarTamanoLetra()" title="Tamaño de letra">Aa</button>
+            <button class="btn-mini" onclick="toggleModoNoche()" title="Modo noche"><i class="fas fa-moon"></i></button>
+            <button class="btn-mini" onclick="abrirModal('modal-tutorial')" title="Instrucciones"><i class="fas fa-circle-question"></i></button>
+        </div>
+        <div class="grupo-super-bar">
+            <select id="select-super-filtro" class="select-super-compacto" onchange="seleccionarSuperFiltro(this.value)" title="Supermercado"></select>
+            <button id="btn-tarjeta-header" class="btn-tarjeta-bar" onclick="abrirTarjetasFidelizacion()" title="Tarjeta Cliente / Puntos">💳</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:3px; flex-shrink:0;">
+            <button class="btn-mini" style="background:var(--azul); color:white;" onclick="abrirModal('modal-calc')" title="Calculadora"><i class="fas fa-calculator"></i></button>
+            <button id="btn-carro-principal" class="btn-carro-header" onclick="abrirModal('modal-desglose')" title="Ver Carro">
+                <span class="icono-carro-emoji">🛒</span>
+                <span id="badge-total-carro">0</span>
+            </button>
+            <button class="btn-mini" onclick="abrirModal('modal-ajustes')" title="Configuración"><i class="fas fa-gear"></i></button>
+        </div>
+    </div>
+    <div class="buscador-caja" id="zona-buscador-caja">
+        <div class="buscador-input-wrap">
+            <input type="text" class="buscador-input" id="buscador" placeholder="🔍 Escribe producto (ej. perejil, tomate)..." data-i18n-ph="search_ph" oninput="filtrarProductos()">
+            <button type="button" class="btn-limpiar-buscador" id="btn-limpiar-buscador" onclick="limpiarBuscador()">✕</button>
+        </div>
+        <button type="button" class="btn-pegar-rapido-bar" onclick="abrirModalPegarTexto()" title="Pegar lista de WhatsApp o ticket digital">📋</button>
+        <div class="sugerencias-busqueda" id="sugerencias"></div>
+    </div>
+    <div class="total-info">
+        <div>
+            <h1 style="margin:0; font-size:17px;">💶 <span data-i18n="app_heading">Gasto Familiar</span> <span class="version-badge">v3.6.7</span></h1>
+            <small id="status">Límite: 150.00€</small>
+        </div>
+        <div class="total-caja"><span id="total">0.00€</span></div>
+    </div>
+    <div class="contenedor-semaforo"><div id="barra-progreso"></div></div>
+    <div class="tabs" id="contenedor-tabs">
+        <div class="tab active" id="t1" onclick="cambiarTab(1)" data-i18n="tab_food">ALIMENTACIÓN</div>
+        <div class="tab" id="t2" onclick="cambiarTab(2)" data-i18n="tab_home">HOGAR Y VARIOS</div>
+    </div>
+</div>
+
+<div id="vista-clasica">
+    <div class="pantalla active" id="p1"></div>
+    <div class="pantalla" id="p2"></div>
+</div>
+<div id="vista-pasillos" style="display:none;">
+    <div class="pantalla active" id="grid-pasillos"></div>
+</div>
+
+<button type="button" class="historial" id="hist-list" onclick="abrirModal('modal-historial')">
+    <span class="historial-texto" id="hist-list-texto"><b>Última compra:</b> Cargando...</span>
+    <span class="historial-flecha">📜 ›</span>
+</button>
+
+<button type="button" class="btn-escaner-flotante" onclick="abrirModalEscaner()" title="Escanear Ticket con Cámara">
+    <i class="fas fa-camera"></i>
+    <span class="sub-cam-tag">TICKET</span>
+</button>
+
+<div class="panel-fijo">
+    <div class="fila-ajuste">
+        <button class="btn-a" style="background:#7f8c8d" onclick="deshacer()" title="Deshacer"><i class="fas fa-rotate-left"></i></button>
+        <button class="btn-a" style="background:var(--rojo)" onclick="sumar('DTO', -1.00, 'Ajuste')">-1€</button>
+        <button class="btn-a" style="background:var(--azul)" onclick="sumar('Ajuste', 0.10, 'Ajuste')">+10c</button>
+        <button class="btn-a" style="background:var(--azul)" onclick="sumar('Ajuste', 0.50, 'Ajuste')">+50c</button>
+        <button class="btn-a" style="background:var(--azul)" onclick="sumar('Ajuste', 1.00, 'Ajuste')">+1€</button>
+        <button class="btn-a btn-a-pagar" style="background:var(--verde);" onclick="abrirModal('modal-pagar')" data-i18n="btn_pay">PAGAR</button>
+    </div>
+</div>
+
+<div class="modal" id="modal-recordatorio-super">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;">🏪 <span data-i18n="rem_super_title">Confirmar Supermercado</span></h3>
+            <button class="btn-mini" onclick="cancelarRecordatorioSuper()">✕</button>
+        </div>
+        <div class="recordatorio-super-box" id="texto-recordatorio-super"></div>
+        <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;" data-i18n="rem_super_select_lbl">¿En qué supermercado quieres registrar esto?</label>
+        <select id="select-recordatorio-super" onchange="actualizarTextoRecordatorioSuper()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; font-weight:bold; font-size:13px; background:white; color:#222; margin-bottom:12px; box-sizing:border-box;"></select>
+        <div style="display:flex; gap:8px;">
+            <button class="btn-mini" style="flex:1; padding:11px; background:var(--gris); color:white;" onclick="cancelarRecordatorioSuper()" data-i18n="btn_cancel">Cancelar</button>
+            <button class="btn-mini" style="flex:1; padding:11px; background:var(--verde); color:white; font-weight:bold;" onclick="confirmarRecordatorioSuper()" data-i18n="rem_super_confirm_btn">Confirmar y Registrar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal-novedades">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;">✨ <span data-i18n="whats_new_title">Novedades SuperMart v3.6.7</span></h3>
+            <button class="btn-mini" onclick="cerrarModalNovedades()">✕</button>
+        </div>
+        <p style="font-size:12px; opacity:0.85; margin:0 0 8px 0;" data-i18n="whats_new_sub">Todas tus herramientas intactas + mejoras rápidas en tienda:</p>
+        <ul class="novedades-lista">
+            <li data-i18n="whats_new_1">🏠 <strong>Botón «En casa» en Frecuentes:</strong> Reemplaza al botón de mover categoría (que sigue dentro del Lápiz). Al pulsarlo, marca el producto en verde como disponible en casa y lo saca automáticamente del carro si estaba añadido.</li>
+            <li data-i18n="whats_new_2">📌 <strong>Importar a Frecuentes desde el Historial:</strong> Guarda en un toque todos los productos nuevos de cualquier compra pagada en su categoría correspondiente sin duplicar los que ya tenías.</li>
+            <li data-i18n="whats_new_3">📷 <strong>Escáner de tickets y WhatsApp:</strong> Lee precios unitarios, une productos a peso (kg) y reenvía tickets guardados por WhatsApp.</li>
+        </ul>
+        <button class="btn-mini" style="background:var(--verde); color:white; width:100%; padding:12px; font-weight:bold; font-size:14px;" onclick="cerrarModalNovedades()" data-i18n="whats_new_btn">¡Genial, gracias!</button>
+    </div>
+</div>
+
+<div class="modal" id="modal-pegar-texto">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;">📋 <span data-i18n="paste_modal_title">Pegar Lista o Ticket Digital</span></h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-pegar-texto')">✕</button>
+        </div>
+        <p style="font-size:12px; opacity:0.85; margin:0 0 8px 0; line-height:1.4;" data-i18n="paste_modal_desc">Pega aquí una lista de WhatsApp (ej. <i>leche, pan, tomates</i>) o el texto de un ticket digital recibido por email o WhatsApp. SuperMart detecta precios y categorías automáticamente:</p>
+        <textarea id="textarea-pegar-lista" rows="5" placeholder="Ej.&#10;Leche entera, pan, tomates&#10;o pega aquí tu ticket digital con precios..." data-i18n-ph="paste_textarea_ph" style="width:100%; padding:10px; border-radius:10px; border:1px solid #bbb; font-size:13px; box-sizing:border-box; font-family:inherit; margin-bottom:8px;"></textarea>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <button class="btn-mini" style="flex:1; background:rgba(0,0,0,0.1); padding:9px;" onclick="pegarDesdePortapapeles()" data-i18n="btn_paste_clip">📋 Pegar del portapapeles</button>
+            <button class="btn-mini" style="flex:1; background:var(--azul); color:white; padding:9px;" onclick="analizarTextoPegado()" data-i18n="btn_analyze_text">🔍 Detectar productos</button>
+        </div>
+        <div id="preview-pegar-contenedor" style="display:none; margin-top:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong style="font-size:12px;" data-i18n="acc_items_title">Productos Detectados:</strong>
+                <span id="contador-pegar-detectados" style="font-size:12px; font-weight:bold; color:var(--azul);">0</span>
+            </div>
+            <div id="lista-pegar-detectados" style="max-height:175px; overflow-y:auto; font-size:12px; border:1px solid rgba(0,0,0,0.12); border-radius:8px; padding:6px; background:rgba(255,255,255,0.45); margin-bottom:10px;"></div>
+            <div style="background:rgba(0,0,0,0.06); padding:7px 9px; border-radius:8px; margin-bottom:8px;">
+                <label style="font-size:11px; font-weight:bold; display:block; margin-bottom:3px;" data-i18n="scanner_super_label">🏪 Asignar productos a supermercado:</label>
+                <select id="select-super-pegar" style="width:100%; padding:6px; border-radius:6px; border:1px solid #ccc; font-weight:bold; font-size:12px; background:white; color:#333;"></select>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+                <button class="btn-mini" style="width:100%; padding:11px; background:var(--verde); color:white; font-weight:bold; font-size:13px;" onclick="importarTextoPegado('carro')" data-i18n="btn_import_to_cart">🛒 Añadir al Carro Ahora</button>
+                <button class="btn-mini" style="width:100%; padding:10px; background:var(--azul); color:white; font-weight:bold; font-size:12px;" onclick="importarTextoPegado('frecuentes')" data-i18n="btn_import_to_freq">📌 Guardar en Frecuentes (Ticket Digital)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal-duplicado-carro">
+    <div class="modal-contenido" style="text-align:center;">
+        <div class="modal-header">
+            <h3 style="margin:0;">⚠️ <span data-i18n="dup_cart_title">Ya está en el carro</span></h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-duplicado-carro')">✕</button>
+        </div>
+        <p id="texto-duplicado-carro" style="font-size:14px; line-height:1.5; margin:12px 0;"></p>
+        <div style="display:flex; gap:8px; margin-top:14px;">
+            <button class="btn-mini" style="flex:1; padding:12px; background:var(--gris); color:white;" onclick="cerrarModal('modal-duplicado-carro')" data-i18n="btn_cancel">Cancelar</button>
+            <button class="btn-mini" style="flex:1; padding:12px; background:var(--verde); color:white; font-weight:bold;" onclick="confirmarSumarDuplicado()" data-i18n="btn_add_anyway">+ Añadir igual</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal-mover-cat">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;">📂 <span data-i18n="move_cat_title">Cambiar de Categoría</span></h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-mover-cat')">✕</button>
+        </div>
+        <input type="hidden" id="mover-cat-index">
+        <p id="mover-cat-nombre" style="font-weight:bold; font-size:15px; margin:0 0 10px 0; color:var(--azul);"></p>
+        <p style="font-size:12px; margin:0 0 6px 0;" data-i18n="move_cat_sub">Elige la categoría correcta:</p>
+        <select id="select-destino-categoria" style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc; font-size:14px; font-weight:bold; background:white; color:#333; margin-bottom:14px; box-sizing:border-box;"></select>
+        <div style="display:flex; gap:8px;">
+            <button class="btn-mini" style="flex:1; padding:11px; background:var(--gris); color:white;" onclick="cerrarModal('modal-mover-cat')" data-i18n="btn_cancel">Cancelar</button>
+            <button class="btn-mini" style="flex:1; padding:11px; background:var(--verde); color:white; font-weight:bold;" onclick="ejecutarMoverCategoria()" data-i18n="btn_move_now">Mover Aquí</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal-tarjetas">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;" id="titulo-modal-tarjetas">💳 Tarjetas de Supermercado</h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-tarjetas')">✕</button>
+        </div>
+        <div id="contenido-modal-tarjetas"></div>
+    </div>
+</div>
+
+<div class="modal" id="modal-pagar">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;" data-i18n="pay_modal_title">💳 Finalizar y Guardar Compra</h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-pagar')">✕</button>
+        </div>
+        <div id="geo-status-pagar" class="geo-badge-box" style="display:none;"></div>
+        <button class="btn-mini" style="width:100%; padding:10px; background:var(--azul); color:white; margin-bottom:10px; font-size:13px;" onclick="abrirTarjetaDesdePagar()">💳 <span data-i18n="btn_show_loyalty_pay">Enseñar Tarjeta de Puntos / Descuentos en Caja</span></button>
+        <p style="font-size:13px; margin:0 0 8px 0;" data-i18n="pay_modal_sub">¿En qué supermercado has comprado?</p>
+        <div id="botones-rapidos-pagar" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+        <input type="text" id="input-supermercado" value="" placeholder="Escribe el supermercado..." style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc; font-size:15px; font-weight:bold; box-sizing:border-box; margin-bottom:12px;">
+        <div style="display:flex; gap:8px;">
+            <button class="btn-mini" style="flex:1; padding:12px; background:var(--gris); color:white;" onclick="cerrarModal('modal-pagar')" data-i18n="btn_cancel">Cancelar</button>
+            <button class="btn-mini" style="flex:1; padding:12px; background:var(--verde); color:white; font-weight:bold;" onclick="confirmarGuardadoCompra()" data-i18n="btn_confirm_save">Guardar Ticket</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal-escaner">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0; display:flex; align-items:center; gap:8px;"><i class="fas fa-camera" style="color:var(--azul);"></i> <span data-i18n="scanner_title">Escáner de Tickets de Compra</span></h3>
+            <button class="btn-mini" onclick="cerrarModalEscaner()">✕</button>
+        </div>
+        <p style="font-size:12px; color:var(--texto); opacity:0.8; margin-bottom:10px;" data-i18n="scanner_sub">Abre la cámara para fotografiar tu ticket o sube una captura. Si es largo, añádelo por tramos.</p>
+        <div style="background:rgba(0,0,0,0.06); padding:8px 10px; border-radius:10px; margin-bottom:10px;">
+            <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;" data-i18n="scanner_super_label">🏪 Asignar productos a supermercado:</label>
+            <select id="select-super-escaner" style="width:100%; padding:8px; border-radius:8px; border:1px solid #ccc; font-weight:bold; font-size:13px; background:white; color:#333;"></select>
+        </div>
+        <input type="file" id="input-camara-directa" accept="image/*" capture="environment" style="display:none;" onchange="procesarFotoTicket(event)">
+        <input type="file" id="input-foto-ticket" accept="image/*" style="display:none;" onchange="procesarFotoTicket(event)">
+        <div id="visor-camara-vivo">
+            <video id="video-camara-ticket" autoplay playsinline muted></video>
+            <div class="controles-camara-vivo">
+                <button type="button" class="btn-mini" style="flex:1; background:var(--rojo); color:white; padding:10px;" onclick="detenerCamaraEnVivo()">✕</button>
+                <button type="button" class="btn-mini" style="flex:2; background:var(--verde); color:white; padding:10px; font-size:14px;" onclick="capturarFrameCamaraVivo()">📸 <span data-i18n="btn_snap_photo">Hacer Foto</span></button>
+            </div>
+        </div>
+        <div id="zona-captura-ticket" style="border:2px dashed var(--azul); border-radius:12px; padding:12px; text-align:center; background:rgba(44, 94, 138, 0.08); margin-bottom:10px;">
+            <div id="vista-previa-contenedor" style="display:none; margin-bottom:10px;">
+                <img id="img-vista-previa" src="" alt="Vista previa" style="max-height:175px; margin:0 auto; border-radius:8px; border:1px solid #ccc; display:block;">
+            </div>
+            <div class="grid-botones-camara">
+                <button type="button" class="btn-camara-directa" onclick="abrirCamaraTicket()"><i class="fas fa-camera" style="font-size:16px;"></i><span data-i18n="btn_open_camera">Abrir Cámara</span></button>
+                <button type="button" class="btn-galeria-ticket" onclick="abrirGaleriaTicket()"><i class="fas fa-image" style="font-size:16px;"></i><span data-i18n="btn_open_gallery">Subir Foto</span></button>
+            </div>
+            <small style="font-size:11px; color:gray; display:block;" data-i18n="photo_tip">Enfoca bien los nombres y precios del ticket</small>
+        </div>
+        <button class="btn-mini" style="width:100%; padding:9px; background:rgba(44, 94, 138, 0.14); color:var(--azul); margin-bottom:10px; font-size:12px;" onclick="cerrarModalEscaner(); abrirModalPegarTexto();">📋 <span data-i18n="btn_paste_ticket_alt">¿Ticket por Email o WhatsApp? Pegar texto aquí</span></button>
+        <div id="loader-escaner" style="display:none; text-align:center; padding:12px; background:rgba(0,0,0,0.05); border-radius:10px; margin-bottom:12px;">
+            <i class="fas fa-spinner fa-spin" style="font-size:24px; color:var(--azul); margin-bottom:6px;"></i>
+            <p style="font-size:13px; font-weight:bold; margin:0;" id="texto-progreso-ocr">Analizando ticket...</p>
+            <small style="font-size:11px; color:gray;" data-i18n="ocr_local_tip">Procesando localmente en tu móvil</small>
+        </div>
+        <div id="contenedor-resultados-ticket" style="display:none; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <strong style="font-size:12px; color:var(--texto);" data-i18n="acc_items_title">Productos Acumulados:</strong>
+                <span id="total-detectados" style="font-size:12px; font-weight:bold; color:var(--azul);">0</span>
+            </div>
+            <div id="lista-items-detectados" style="max-height:190px; overflow-y:auto; font-size:12px; border:1px solid rgba(0,0,0,0.1); border-radius:8px; padding:6px; background:rgba(255,255,255,0.4);"></div>
+            <button type="button" onclick="abrirCamaraTicket()" class="btn-mini" style="width:100%; margin-top:8px; background:rgba(0,0,0,0.08); color:var(--texto); padding:8px; font-size:12px; border:1px solid rgba(0,0,0,0.15); display:flex; align-items:center; justify-content:center; gap:6px;"><i class="fas fa-camera"></i> <span data-i18n="btn_add_more_photos">Fotografiar otro tramo del ticket</span></button>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+            <button class="btn-mini" style="flex:1; padding:10px; background:var(--gris); color:white;" onclick="cerrarModalEscaner()" data-i18n="btn_cancel">Cancelar</button>
+            <button id="btn-guardar-ticket" class="btn-mini" style="flex:1; padding:10px; background:var(--verde); color:white;" onclick="solicitarConfirmacionImportarTicket()" disabled data-i18n="btn_import_app">¡Importar A la App!</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal-cafe">
+    <div class="modal-contenido" style="text-align:center;">
+        <div class="modal-header">
+            <h3 style="margin:0;" data-i18n="cafe_title">☕ Apoyar el proyecto</h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-cafe')">✕</button>
+        </div>
+        <p style="font-size:32px; margin:8px 0;">☕</p>
+        <p style="font-size:13px; line-height:1.5; color:var(--texto);" data-i18n="cafe_desc"><strong>SuperMart</strong> es una aplicación gratuita y sin anuncios.<br><br>Si te ayuda en tu día a día y deseas colaborar con su mantenimiento, puedes hacerlo mediante <strong>tarjeta, Google Pay o PayPal</strong>.</p>
+        <a href="https://revolut.me/sharifmb" target="_blank" rel="noopener noreferrer" class="btn-mini" style="background:#0075FF; color:white; padding:11px; width:100%; display:block; font-size:13px; font-weight:bold; margin-top:12px; text-decoration:none; border-radius:10px; box-sizing:border-box;" data-i18n="pay_revolut">💳 Tarjeta o Google Pay (Revolut)</a>
+        <a href="https://paypal.me/sherrif86" target="_blank" rel="noopener noreferrer" class="btn-mini" style="background:#003087; color:white; padding:11px; width:100%; display:block; font-size:13px; font-weight:bold; margin-top:8px; text-decoration:none; border-radius:10px; box-sizing:border-box;" data-i18n="pay_paypal">🅿️ PayPal</a>
+    </div>
+</div>
+
+<div class="modal" id="modal-tutorial">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;" data-i18n="tut_title">📖 Cómo usar SuperMart v3.6.7</h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-tutorial')">✕</button>
+        </div>
+        <div style="font-size:13px; line-height:1.6;">
+            <p>1️⃣ <strong data-i18n="tut_step1_b">Apunta en segundos:</strong> <span data-i18n="tut_step1">Elige tu supermercado arriba (cada uno tiene su propio carro independiente) y añade desde el buscador o pegando tu lista 📋.</span></p>
+            <p>2️⃣ <strong data-i18n="tut_step2_b">En el súper:</strong> <span data-i18n="tut_step2">Toca el botón <b>🛒</b> arriba para ver el carro de ese súper por pasillos, marcar productos cogidos y ajustar precios o cantidades.</span></p>
+            <p>3️⃣ <strong data-i18n="tut_step3_scan_b">📷 Cámara y 💳 Tarjetas:</strong> <span data-i18n="tut_step3_scan">Toca 💳 en la barra superior para enseñar tu tarjeta en caja, y usa el botón flotante 📷 para escanear tickets con la cámara.</span></p>
+            <p>4️⃣ <strong data-i18n="tut_step3_b">Control de gasto:</strong> <span data-i18n="tut_step3">El semáforo superior te avisará en verde, amarillo y rojo según te acerques a tu presupuesto.</span></p>
+            <p>5️⃣ <strong data-i18n="tut_step4_b">Al terminar:</strong> <span data-i18n="tut_step4">Pulsa <b>PAGAR</b>: detectará por GPS tu supermercado y guardará la compra en tu historial, donde podrás importarla a Frecuentes sin duplicados.</span></p>
+        </div>
+        <button class="btn-mini" style="background:var(--verde); color:white; width:100%; padding:12px; font-weight:bold; margin-top:10px;" onclick="confirmarTutorial()" data-i18n="btn_understood">¡Entendido!</button>
+        <div style="text-align:center;" class="bloque-apoyo-web">
+            <button class="enlace-apoyo-sutil" onclick="cerrarModal('modal-tutorial'); abrirModal('modal-cafe');">☕ <span data-i18n="btn_buy_coffee_subtle">Apoyar el proyecto</span></button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal-calc">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;" data-i18n="calc_title">🧮 Calculadora & Ofertas</h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-calc')">✕</button>
+        </div>
+        <div class="calc-pantalla" id="calc-display">0</div>
+        <div class="calc-grid">
+            <button class="btn-calc" onclick="calcInput('C')">C</button>
+            <button class="btn-calc op" onclick="calcInput('/')">/</button>
+            <button class="btn-calc op" onclick="calcInput('*')">×</button>
+            <button class="btn-calc op" onclick="calcInput('-')">-</button>
+            <button class="btn-calc" onclick="calcInput('7')">7</button>
+            <button class="btn-calc" onclick="calcInput('8')">8</button>
+            <button class="btn-calc" onclick="calcInput('9')">9</button>
+            <button class="btn-calc op" onclick="calcInput('+')">+</button>
+            <button class="btn-calc" onclick="calcInput('4')">4</button>
+            <button class="btn-calc" onclick="calcInput('5')">5</button>
+            <button class="btn-calc" onclick="calcInput('6')">6</button>
+            <button class="btn-calc op" onclick="usarResultadoCalc()" data-i18n="calc_use">📋 Usar</button>
+            <button class="btn-calc" onclick="calcInput('1')">1</button>
+            <button class="btn-calc" onclick="calcInput('2')">2</button>
+            <button class="btn-calc" onclick="calcInput('3')">3</button>
+            <button class="btn-calc op" onclick="calcInput('.')">.</button>
+            <button class="btn-calc zero" onclick="calcInput('0')">0</button>
+            <button class="btn-calc igual" style="grid-column: span 2;" onclick="calcInput('=')">=</button>
+        </div>
+        <div class="box-oferta">
+            <p style="margin:0 0 6px 0; font-size:12px; font-weight:bold;" data-i18n="offer_title">⚖️ Calculador de Oferta / Peso:</p>
+            <div style="display:flex; gap:6px; align-items:center; font-size:12px;">
+                <span data-i18n="price_label">Precio:</span><input type="number" id="of-precio" placeholder="€" step="0.01">
+                <span data-i18n="grams_label">Gramos:</span><input type="number" id="of-gramos" placeholder="g">
+                <button class="btn-mini" style="background:var(--azul); color:white;" onclick="calcularPrecioKilo()">= /Kg</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal-cat">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;" id="modal-cat-titulo">Categoría</h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-cat')">✕</button>
+        </div>
+        <div style="background:rgba(44, 94, 138, 0.12); padding:7px 9px; border-radius:9px; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+            <span style="font-size:12px; font-weight:bold; white-space:nowrap;">📂 <span data-i18n="cat_switch_lbl">Categoría:</span></span>
+            <select id="select-cambiar-cat-modal" onchange="cambiarCategoriaDesdeModal(this.value)" style="flex:1; padding:6px; border-radius:7px; border:1px solid #bbb; font-weight:bold; font-size:13px; background:white; color:#222;"></select>
+        </div>
+        <div class="selector-unidades">
+            <span style="font-weight:bold" data-i18n="units_label">Uds:</span>
+            <button class="u-btn active modal-u-btn" onclick="setU(1, this)">1</button>
+            <button class="u-btn modal-u-btn" onclick="setU(2, this)">2</button>
+            <button class="u-btn modal-u-btn" onclick="setU(3, this)">3</button>
+            <button class="u-btn modal-u-btn" onclick="setU(6, this)">6</button>
+            <button class="u-btn modal-u-btn" onclick="setU(12, this)">12</button>
+        </div>
+        <p style="margin:8px 0; font-size:13px; font-weight:bold;" data-i18n="frequents_sub">⚡ Productos Frecuentes (🏠 En casa | ✏️ Editar):</p>
+        <div id="lista-frecuentes"></div>
+        <hr style="margin:15px 0; opacity:0.2;">
+        <p style="margin:0 0 8px 0; font-size:13px; font-weight:bold;" data-i18n="add_product_sub">📝 Apuntar Producto (0.00€ si no sabes precio):</p>
+        <div class="form-nuevo-producto">
+            <div class="inputs-linea">
+                <input type="text" id="nuevo-nombre" placeholder="Producto..." data-i18n-ph="name_ph">
+                <input type="number" id="nuevo-precio" placeholder="Precio € (0.00)" data-i18n-ph="price_ph" step="0.01">
+            </div>
+            <div class="inputs-linea">
+                <select id="nuevo-super" style="width:100%; background:white; color:#333; font-weight:bold;"></select>
+            </div>
+            <div class="botones-accion-linea">
+                <button class="btn-accion" style="background:var(--azul); color:white;" onclick="solicitarGuardarNuevoEnLista()"><i class="fas fa-bookmark"></i> <span data-i18n="btn_save_list">Guardar en Lista</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal-editar-habitual">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;" data-i18n="edit_prod_title">✏️ Editar Producto</h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-editar-habitual')">✕</button>
+        </div>
+        <input type="hidden" id="edit-hab-index">
+        <p style="font-size:12px; margin:0 0 4px 0; font-weight:bold;" data-i18n="edit_prod_name">Nombre del producto:</p>
+        <input type="text" id="edit-hab-nombre" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; margin-bottom:10px; box-sizing:border-box;">
+        <p style="font-size:12px; margin:0 0 4px 0; font-weight:bold;" data-i18n="edit_prod_price">Precio (€):</p>
+        <input type="number" step="0.01" id="edit-hab-precio" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; margin-bottom:10px; box-sizing:border-box;">
+        <p style="font-size:12px; margin:0 0 4px 0; font-weight:bold;" data-i18n="edit_prod_cat">Categoría:</p>
+        <select id="edit-hab-cat" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; margin-bottom:10px; box-sizing:border-box; background:white; color:#333; font-weight:bold;"></select>
+        <p style="font-size:12px; margin:0 0 4px 0; font-weight:bold;" data-i18n="edit_prod_super">Supermercado asignado:</p>
+        <select id="edit-hab-super" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; margin-bottom:12px; box-sizing:border-box; background:white; color:#333; font-weight:bold;"></select>
+        <div style="display:flex; gap:8px;">
+            <button class="btn-mini" style="flex:1; padding:10px; background:var(--gris); color:white;" onclick="cerrarModal('modal-editar-habitual')" data-i18n="btn_cancel">Cancelar</button>
+            <button class="btn-mini" style="flex:1; padding:10px; background:var(--verde); color:white; font-weight:bold;" onclick="guardarEdicionHabitual()" data-i18n="btn_save">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal-desglose">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;" id="titulo-modal-carro" data-i18n="cart_title">🛒 Productos en el Carro</h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-desglose')">✕</button>
+        </div>
+        <div id="lista-carro"></div>
+        <div style="margin-top:15px; border-top:1px solid rgba(0,0,0,0.1); padding-top:10px;">
+            <button class="btn-mini" style="background:#25D366; color:white; width:100%; padding:10px; font-weight:bold; font-size:14px;" onclick="compartirListaActivaWhatsApp()"><i class="fab fa-whatsapp"></i> <span data-i18n="btn_share_cart">Compartir Lista por WhatsApp</span></button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal-historial">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;" id="titulo-modal-historial" data-i18n="hist_title">📜 Historial de Compras</h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-historial')">✕</button>
+        </div>
+        <div id="lista-historial-detallado"></div>
+    </div>
+</div>
+
+<div class="modal" id="modal-ajustes">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;" data-i18n="settings_title">⚙️ Configuración</h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-ajustes')">✕</button>
+        </div>
+        <div style="background:rgba(0,0,0,0.05); padding:10px; border-radius:10px; margin-bottom:14px;">
+            <p style="margin:0 0 6px 0; font-size:13px; font-weight:bold;" data-i18n="supers_manage_title">🏪 Mis Supermercados, Tarjetas y GPS (Máx. 5):</p>
+            <div id="lista-supers-ajustes"></div>
+            <div style="display:flex; gap:6px; margin-top:8px;">
+                <input type="text" id="input-nuevo-super" placeholder="Ej. Mercadona, Lidl..." data-i18n-ph="super_name_ph" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc; font-size:13px;">
+                <button class="btn-mini" style="background:var(--verde); color:white;" onclick="agregarSupermercado()"><i class="fas fa-plus"></i> <span data-i18n="btn_add_short">Añadir</span></button>
+            </div>
+        </div>
+        <p style="margin:10px 0 4px 0;"><strong data-i18n="lang_select_label">🌐 Idioma de la Aplicación:</strong></p>
+        <select id="selector-idioma" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-size:14px; font-weight:bold; background:white; color:#333;" onchange="cambiarIdiomaManual(this.value)">
+            <option value="es">Español (ES)</option>
+            <option value="en">English (EN)</option>
+            <option value="fr">Français (FR)</option>
+            <option value="it">Italiano (IT)</option>
+            <option value="de">Deutsch (DE)</option>
+            <option value="pt">Português (PT)</option>
+            <option value="ca">Català (CA)</option>
+        </select>
+        <p style="margin-top:15px;"><strong data-i18n="budget_limit_label">Límite de Presupuesto (€):</strong></p>
+        <input type="number" id="input-limite" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box;" value="150">
+        <button class="btn-mini" style="background: var(--azul); color: white; width: 100%; margin-top: 8px; padding: 10px;" onclick="guardarLimite()" data-i18n="btn_save_limit">Guardar Límite</button>
+        <div class="opcion-switch-caja">
+            <span class="switch-lbl" data-i18n="switch_aisles_label">🛒 Ordenar por Pasillos / Zonas:</span>
+            <input type="checkbox" class="switch-input" id="switch-pasillos" onchange="toggleModoPasillos(this.checked)">
+        </div>
+        <div style="background:rgba(0,0,0,0.06); padding:10px; border-radius:10px; margin-top:15px; border:1px solid rgba(0,0,0,0.1);">
+            <p style="margin:0 0 6px 0; font-size:13px; font-weight:bold;" data-i18n="sync_title">📱 Sincronización y Clave Compartida:</p>
+            <div class="aviso-choque-sync" data-i18n="sync_share_warning">ℹ️ Misma clave = lista compartida entre ambos móviles. Si editáis a la vez o sin conexión, el último guardado puede pisar un cambio simultáneo.</div>
+            <div style="display:flex; gap:5px; margin-bottom:8px;">
+                <input type="text" id="clave-uid-display" readonly style="flex:1; padding:9px; border-radius:6px; border:1px solid #bbb; font-family:monospace; font-size:13px; font-weight:bold; background:#fff; color:#222; box-sizing:border-box;">
+                <button type="button" class="btn-mini" style="background:#555; color:white; padding:8px 10px;" onclick="generarNuevaClaveCompartir()" title="Generar nueva clave"><i class="fas fa-rotate"></i></button>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+                <button type="button" class="btn-mini" style="flex:1; background:var(--azul); color:white; padding:9px;" onclick="copiarClaveUID()"><i class="fas fa-copy"></i> <span data-i18n="btn_copy_key">Copiar Clave</span></button>
+                <button type="button" class="btn-mini" style="flex:1; background:var(--verde); color:white; padding:9px;" onclick="abrirModalVincular()"><i class="fas fa-link"></i> <span data-i18n="btn_link_device">Vincular Móvil</span></button>
+            </div>
+            <button type="button" class="btn-mini" style="width:100%; background:var(--rojo); color:white; padding:8px;" onclick="desvincularDispositivo()"><i class="fas fa-unlink"></i> <span data-i18n="btn_unlink_device">Desvincular Dispositivo</span></button>
+        </div>
+        <div style="background:rgba(0,0,0,0.05); padding:10px; border-radius:8px; margin-top:12px;">
+            <p style="margin:0; font-size:13px;" id="resumen-gasto-mes">📊 Gasto acumulado este mes: <strong>0.00€</strong></p>
+        </div>
+        <hr style="margin: 18px 0; opacity: 0.3;">
+        <button class="btn-mini" style="background: var(--azul); color: white; width: 100%; padding: 12px; font-weight:bold; margin-bottom: 18px;" onclick="abrirHistorialDirecto()" data-i18n="btn_view_hist">📜 Ver Historial de Compras Guardadas</button>
+        <div style="background: rgba(192, 57, 43, 0.1); padding: 10px; border-radius: 10px; border: 1px solid rgba(192, 57, 43, 0.3);">
+            <p style="margin:0 0 6px 0; font-size:11px; color:var(--rojo); font-weight:bold; text-align:center;" data-i18n="danger_zone">⚠️ ZONA DE PELIGRO</p>
+            <button class="btn-mini" style="background: var(--rojo); color: white; width: 100%; padding: 10px;" onclick="vaciarHistorial()" data-i18n="btn_clear_hist">Borrar Historial Completo</button>
+        </div>
+        <div style="text-align:center; margin-top:6px;" class="bloque-apoyo-web">
+            <button class="enlace-apoyo-sutil" onclick="cerrarModal('modal-ajustes'); abrirModal('modal-cafe');">☕ <span data-i18n="btn_buy_coffee_subtle">Apoyar el proyecto</span> · v3.6.7</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal-vincular">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <h3 style="margin:0;" data-i18n="btn_link_device">🔗 Vincular Móvil</h3>
+            <button class="btn-mini" onclick="cerrarModal('modal-vincular')">✕</button>
+        </div>
+        <p style="font-size:12px; margin:0 0 8px 0;" data-i18n="link_modal_desc">Pega la clave (usr_...) del dispositivo principal. Los datos de este móvil se enlazarán a la lista compartida.</p>
+        <div class="aviso-choque-sync" data-i18n="sync_share_warning">ℹ️ Misma clave = lista compartida entre ambos móviles. Si editáis a la vez o sin conexión, el último guardado puede pisar un cambio simultáneo.</div>
+        <input type="text" id="input-clave-vincular" placeholder="usr_..." style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; font-family:monospace; margin-bottom:12px; box-sizing:border-box;">
+        <div style="display:flex; gap:8px;">
+            <button class="btn-mini" style="flex:1; padding:10px; background:var(--gris); color:white;" onclick="cerrarModal('modal-vincular')" data-i18n="btn_cancel">Cancelar</button>
+            <button class="btn-mini" style="flex:1; padding:10px; background:var(--verde); color:white; font-weight:bold;" onclick="ejecutarVinculacion()" data-i18n="btn_link_now">Vincular Ahora</button>
+        </div>
+    </div>
+</div>
+
+<div class="brand-stamp">
+    <span style="display: inline-flex; align-items: center; justify-content: center; width: 11px; height: 11px; clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); background: currentColor; color: var(--fondo); font-size: 6px; font-weight: bold; line-height: 1;">mb</span>
+    <span>medbasha</span>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDSO_tEBCS1tX0VzD_RmBJWVXBg0YE8YUY",
+        authDomain: "supermart-app-a93e3.firebaseapp.com",
+        projectId: "supermart-app-a93e3",
+        storageBucket: "supermart-app-a93e3.firebasestorage.app",
+        messagingSenderId: "558725560418",
+        appId: "1:558725560418:web:75e6c1228edcf9d320f93b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const dbCloud = getFirestore(app);
+    let escriturasLocalesPendientes = 0;
+    let cancelarSuscripcionNube = null;
+
+    function fusionarHabitualesCompartidos(localHab, remotoHab) {
+        const combinado = {};
+        const fuentes = [localHab, remotoHab];
+        fuentes.forEach(fuente => {
+            if (!fuente || typeof fuente !== 'object') return;
+            for (let cat in fuente) {
+                if (!Array.isArray(fuente[cat])) continue;
+                if (!combinado[cat]) combinado[cat] = [];
+                fuente[cat].forEach(item => combinado[cat].push({ ...item }));
+            }
+        });
+        return deduplicarHabitualesGlobal(combinado);
+    }
+
+    function fusionarHistorialCompartido(localHist, remotoHist) {
+        const arrLocal = Array.isArray(localHist) ? localHist : [];
+        const arrRemoto = Array.isArray(remotoHist) ? remotoHist : [];
+        const mapa = new Map();
+        [...arrRemoto, ...arrLocal].forEach((entry, idx) => {
+            if (!entry) return;
+            const key = entry.id ? String(entry.id) : `${entry.fecha || ''}_${entry.hora || ''}_${entry.supermercado || ''}_${entry.total || 0}_${idx}`;
+            if (!mapa.has(key)) mapa.set(key, entry);
+        });
+        return Array.from(mapa.values()).sort((a, b) => (parseFloat(b.id) || 0) - (parseFloat(a.id) || 0)).slice(0, 50);
+    }
+
+    function aplicarDocumentoRemoto(data) {
+        if (!data || typeof data !== 'object') return false;
+        let huboCambios = false;
+        const parsearCampo = (campo) => {
+            if (data[campo] === undefined || data[campo] === null) return undefined;
+            if (typeof data[campo] === 'string' && (data[campo].startsWith('{') || data[campo].startsWith('['))) {
+                try { return JSON.parse(data[campo]); } catch (e) { return data[campo]; }
+            }
+            return data[campo];
+        };
+
+        const remHab = parsearCampo('habituales_v130');
+        if (remHab !== undefined) {
+            const fusionHab = fusionarHabitualesCompartidos(habituales, remHab);
+            if (JSON.stringify(fusionHab) !== JSON.stringify(habituales)) {
+                habituales = fusionHab;
+                if (typeof guardarSoloLocalDB === 'function') guardarSoloLocalDB('habituales_v130', habituales);
+                huboCambios = true;
+            }
+        }
+
+        const remCarros = parsearCampo('carros_por_super_v360');
+        if (remCarros !== undefined) {
+            const limpioCarros = sanitizarMapaCarros(remCarros);
+            if (JSON.stringify(limpioCarros) !== JSON.stringify(carrosPorSuper)) {
+                carrosPorSuper = limpioCarros;
+                cargarCarroDeSuperActivo();
+                if (typeof guardarSoloLocalDB === 'function') {
+                    guardarSoloLocalDB('carros_por_super_v360', carrosPorSuper);
+                    guardarSoloLocalDB('carro_temp', carroActual);
+                }
+                huboCambios = true;
+            }
+        } else {
+            const remCarroTemp = parsearCampo('carro_temp');
+            if (remCarroTemp !== undefined) {
+                const limpioTemp = deduplicarCarroActual(remCarroTemp);
+                const claveAct = obtenerClaveCarroActivo();
+                if (JSON.stringify(limpioTemp) !== JSON.stringify(carrosPorSuper[claveAct] || [])) {
+                    carrosPorSuper[claveAct] = limpioTemp;
+                    cargarCarroDeSuperActivo();
+                    if (typeof guardarSoloLocalDB === 'function') {
+                        guardarSoloLocalDB('carro_temp', carroActual);
+                        guardarSoloLocalDB('carros_por_super_v360', carrosPorSuper);
+                    }
+                    huboCambios = true;
+                }
+            }
+        }
+
+        const remHist = parsearCampo('compras_detalladas_v150');
+        if (remHist !== undefined) {
+            const fusionHist = fusionarHistorialCompartido(historialCompras, remHist);
+            if (JSON.stringify(fusionHist) !== JSON.stringify(historialCompras)) {
+                historialCompras = fusionHist;
+                if (typeof guardarSoloLocalDB === 'function') guardarSoloLocalDB('compras_detalladas_v150', historialCompras);
+                huboCambios = true;
+            }
+        }
+
+        const remSupers = parsearCampo('supermercados_v330');
+        if (remSupers !== undefined) {
+            const listaSupers = (Array.isArray(remSupers) && remSupers.length > 0) ? remSupers : ['Mercadona', 'Lidl', 'Carrefour'];
+            if (JSON.stringify(listaSupers) !== JSON.stringify(misSupermercados)) {
+                misSupermercados = listaSupers;
+                renderBarraSupermercados();
+                if (typeof guardarSoloLocalDB === 'function') guardarSoloLocalDB('supermercados_v330', misSupermercados);
+                huboCambios = true;
+            }
+        }
+
+        const remFiltro = parsearCampo('supermart_super_filtro');
+        if (typeof remFiltro === 'string' && remFiltro.trim() !== '' && remFiltro !== 'ALL') {
+            const superResuelto = (typeof resolverSupermercadoActivo === 'function') ? resolverSupermercadoActivo(remFiltro) : remFiltro;
+            if (superResuelto !== supermercadoFiltro) {
+                supermercadoFiltro = superResuelto;
+                try { localStorage.setItem('supermart_super_filtro', supermercadoFiltro); } catch(e) {}
+                renderBarraSupermercados();
+                cargarCarroDeSuperActivo();
+                if (typeof guardarSoloLocalDB === 'function') guardarSoloLocalDB('supermart_super_filtro', supermercadoFiltro);
+                huboCambios = true;
+            }
+        }
+
+        const remUbi = parsearCampo('ubicaciones_supers_v340');
+        if (remUbi !== undefined && JSON.stringify(remUbi) !== JSON.stringify(ubicacionesSupermercados)) {
+            ubicacionesSupermercados = remUbi;
+            if (typeof guardarSoloLocalDB === 'function') guardarSoloLocalDB('ubicaciones_supers_v340', ubicacionesSupermercados);
+            huboCambios = true;
+        }
+
+        const remLim = parsearCampo('limite_v110');
+        if (remLim !== undefined) {
+            const limNum = parseFloat(remLim) || 150;
+            if (limNum !== limitePresupuesto) {
+                limitePresupuesto = limNum;
+                if (typeof guardarSoloLocalDB === 'function') guardarSoloLocalDB('limite_v110', limitePresupuesto);
+                huboCambios = true;
+            }
+        }
+
+        const remPasillos = parsearCampo('modo_pasillos_v270');
+        if (remPasillos !== undefined) {
+            const pasBool = (remPasillos === true || remPasillos === 'true');
+            if (pasBool !== modoPasillos) {
+                modoPasillos = pasBool;
+                if (typeof guardarSoloLocalDB === 'function') guardarSoloLocalDB('modo_pasillos_v270', modoPasillos);
+                if (typeof aplicarModoVista === 'function') aplicarModoVista();
+                huboCambios = true;
+            }
+        }
+
+        if (huboCambios && typeof actualizar === 'function') {
+            actualizar(true);
+            if (typeof categoriaActiva !== 'undefined' && categoriaActiva && typeof renderFrecuentes === 'function') renderFrecuentes();
+            const modalDesglose = document.getElementById('modal-desglose');
+            if (modalDesglose && modalDesglose.classList.contains('active') && typeof renderDesglose === 'function') renderDesglose();
+            const modalHistorial = document.getElementById('modal-historial');
+            if (modalHistorial && modalHistorial.classList.contains('active') && typeof renderHistorialDetallado === 'function') renderHistorialDetallado();
+        }
+        return huboCambios;
+    }
+
+    window.sincronizarCloud = async function(clave, valor) {
+        if (window.esperandoPrimeraDescarga || !window.userIdActual) return;
+        escriturasLocalesPendientes += 1;
+        try {
+            await setDoc(doc(dbCloud, "usuarios_supermart", window.userIdActual), {
+                [clave]: typeof valor === 'object' ? JSON.stringify(valor) : valor,
+                ultimaActualizacion: new Date().toISOString()
+            }, { merge: true });
+        } catch(e) {
+        } finally {
+            setTimeout(() => {
+                escriturasLocalesPendientes = Math.max(0, escriturasLocalesPendientes - 1);
+            }, 350);
+        }
+    };
+
+    window.restaurarNube = function() {
+        if (!window.userIdActual) return;
+        try {
+            if (typeof cancelarSuscripcionNube === 'function') {
+                cancelarSuscripcionNube();
+                cancelarSuscripcionNube = null;
+            }
+            const docRef = doc(dbCloud, "usuarios_supermart", window.userIdActual);
+
+            cancelarSuscripcionNube = onSnapshot(docRef, (docSnap) => {
+                if (escriturasLocalesPendientes > 0) return;
+                if (window.esperandoPrimeraDescarga) {
+                    window.esperandoPrimeraDescarga = false;
+                    try { localStorage.removeItem('supermart_vinculando'); } catch(e) {}
+                    if (typeof guardarSoloLocalDB === 'function') guardarSoloLocalDB('supermart_vinculando', false);
+                }
+                if (docSnap.exists()) {
+                    aplicarDocumentoRemoto(docSnap.data());
+                }
+            }, () => {});
+        } catch(e) {}
+    };
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && window.userIdActual && typeof window.restaurarNube === 'function') {
+            window.restaurarNube();
+        }
+    });
+</script>
+
+<script src="./app.js"></script>
+</body>
+</html>
