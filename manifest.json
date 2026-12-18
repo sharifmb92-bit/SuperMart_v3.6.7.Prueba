@@ -1,0 +1,41 @@
+{
+  "id": "./",
+  "name": "SuperMart",
+  "short_name": "SuperMart",
+  "description": "Control de gasto familiar, lista inteligente por pasillos, tarjetas de fidelización, lectura de tickets desde foto y carros independientes por supermercado.",
+  "version": "3.6.7",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#6F4E37",
+  "theme_color": "#6F4E37",
+  "lang": "es",
+  "categories": ["shopping", "finance", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
